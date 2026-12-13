@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morse · English ↔ Morse code translator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #f6f9fc 0%, #e9f1f8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .card {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(6px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 40px -12px rgba(0, 20, 30, 0.35), 0 1px 4px rgba(0, 0, 0, 0.05);
+            padding: 2rem 2rem 2rem 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            transition: all 0.2s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #0b2b3c;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        h1 span {
+            background: #0b2b3c;
+            color: #b8e2f2;
+            font-size: 1.6rem;
+            width: 2.8rem;
+            height: 2.8rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .subhead {
+            color: #3c5b6b;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+            font-weight: 400;
+            border-left: 4px solid #7fc1dc;
+            padding-left: 1rem;
+            background: rgba(127, 193, 220, 0.08);
+            border-radius: 0 8px 8px 0;
+            line-height: 1.4;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 0 0.2rem;
+        }
+
+        .label-row label {
+            font-weight: 600;
+            color: #1f4a5e;
+            letter-spacing: 0.01em;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .label-row .hint {
+            font-size: 0.75rem;
+            color: #61838f;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            font-size: 1.1rem;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+            border: 2px solid #d3e4ed;
+            border-radius: 1.8rem;
+            background: white;
+            resize: vertical;
+            min-height: 150px;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.02);
+            transition: border 0.2s, box-shadow 0.2s;
+            line-height: 1.5;
+            color: #0c2a37;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4f9bc2;
+            box-shadow: 0 0 0 4px rgba(79, 155, 194, 0.2), inset 0 2px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 0.8rem 1.2rem;
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        .btn {
+            background: white;
+            border: none;
+            padding: 0.8rem 1.6rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            box-shadow: 0 6px 12px -6px rgba(0, 30, 40, 0.2), 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: all 0.15s ease;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            color: #1c4b5e;
+            background: #ffffffd9;
+            backdrop-filter: blur(2px);
+            letter-spacing: 0.01em;
+        }
+
+        .btn-primary {
+            background: #1f4a5e;
+            color: white;
+            border: 1px solid #2b6580;
+            box-shadow: 0 8px 16px -6px #1f4a5e66, 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary:hover {
+            background: #0f3647;
+            box-shadow: 0 10px 18px -6px #0f364799;
+            transform: translateY(-1px);
+        }
+
+        .btn:hover {
+            background: #f0f8ff;
+            box-shadow: 0 10px 18px -8px #2f5e77, 0 2px 4px rgba(0, 0, 0, 0.05);
+            transform: translateY(-1px);
+            border-color: #b2d4e6;
+        }
+
+        .btn-primary:hover {
+            background: #123d50;
+            border-color: #207093;
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 6px -2px #1f4a5e33;
+        }
+
+        .btn-icon {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .swap-icon {
+            font-size: 1.3rem;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: #3f6a7c;
+            padding: 0 0.4rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .error-badge {
+            background: #ffe6e5;
+            color: #b13e3e;
+            padding: 0.3rem 1rem;
+            border-radius: 3rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border: 1px solid #ffcdcb;
+        }
+
+        .ok-badge {
+            background: #e2f3e6;
+            color: #1b6b3f;
+            padding: 0.3rem 1rem;
+            border-radius: 3rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border: 1px solid #c0e5cf;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #6a8c9b;
+            font-size: 0.75rem;
+            margin-top: 1.8rem;
+            letter-spacing: 0.02em;
+        }
+
+        .char-count {
+            font-family: monospace;
+            background: #edf4f9;
+            padding: 0.15rem 0.6rem;
+            border-radius: 2rem;
+        }
+
+        /* micro-interaction */
+        .btn i {
+            font-style: normal;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>
+            <span>Ⓜ</span> Morse
+        </h1>
+        <div class="subhead">
+            English ⇄ Morse code — instant translation. Use dots, dashes & spaces.
+        </div>
+
+        <!-- two column layout -->
+        <div class="grid-2">
+            <!-- English side -->
+            <div class="input-group">
+                <div class="label-row">
+                    <label for="englishInput">📝 English</label>
+                    <span class="hint">letters & numbers</span>
+                </div>
+                <textarea id="englishInput" placeholder="Type English here … e.g. SOS HELP" spellcheck="false">SOS</textarea>
+            </div>
+
+            <!-- Morse side -->
+            <div class="input-group">
+                <div class="label-row">
+                    <label for="morseInput">▪▪ Morse</label>
+                    <span class="hint">dots / dashes / spaces</span>
+                </div>
+                <textarea id="morseInput" placeholder="... --- ...   .... . .-.. .--." spellcheck="false">... --- ...</textarea>
+            </div>
+        </div>
+
+        <!-- action buttons -->
+        <div class="actions">
+            <button class="btn btn-primary" id="translateToMorseBtn" title="Convert English to Morse">
+                <span class="btn-icon">→</span> English to Morse
+            </button>
+            <button class="btn btn-primary" id="translateToEnglishBtn" title="Convert Morse to English">
+                <span class="btn-icon">←</span> Morse to English
+            </button>
+            <button class="btn" id="clearBtn" title="Clear both fields">
+                <span class="btn-icon">✕</span> Clear
+            </button>
+            <button class="btn" id="copyMorseBtn" title="Copy Morse to clipboard">
+                <span class="btn-icon">📋</span> Copy Morse
+            </button>
+        </div>
+
+        <!-- status / error messages -->
+        <div class="status-bar">
+            <div id="statusMessage" class="ok-badge">Ready</div>
+            <div class="char-count" id="charCountDisplay">0 chars</div>
+        </div>
+        <div class="footer-note">
+            ⚡ supports A–Z, 0–9, and common punctuation (. , ? ! / ( ) & = + - _ " $ @)
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            // ---------- MORSE DICTIONARY (EN → MORSE) ----------
+            const EN_TO_MORSE = {
+                'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.',
+                'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..',
+                'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.',
+                'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+                'Y': '-.--', 'Z': '--..',
+                '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+                '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.',
+                '.': '.-.-.-', ',': '--..--', '?': '..--..', '!': '-.-.--', '/': '-..-.',
+                '(': '-.--.', ')': '-.--.-', '&': '.-...', '=': '-...-', '+': '.-.-.',
+                '-': '-....-', '_': '..--.-', '"': '.-..-.', '$': '...-..-', '@': '.--.-.'
+            };
+
+            // ---------- REVERSE DICTIONARY (MORSE → EN) ----------
+            const MORSE_TO_EN = {};
+            for (let [key, value] of Object.entries(EN_TO_MORSE)) {
+                MORSE_TO_EN[value] = key;
+            }
+
+            // ---------- DOM elements ----------
+            const englishInput = document.getElementById('englishInput');
+            const morseInput = document.getElementById('morseInput');
+            const statusMessage = document.getElementById('statusMessage');
+            const charCountDisplay = document.getElementById('charCountDisplay');
+
+            // buttons
+            const translateToMorseBtn = document.getElementById('translateToMorseBtn');
+            const translateToEnglishBtn = document.getElementById('translateToEnglishBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const copyMorseBtn = document.getElementById('copyMorseBtn');
+
+            // ---------- helper: update status / char count ----------
+            function setStatus(message, isError = false) {
+                statusMessage.textContent = message;
+                statusMessage.className = isError ? 'error-badge' : 'ok-badge';
+            }
+
+            function updateCharCount() {
+                const engLen = englishInput.value.length;
+                const morseLen = morseInput.value.length;
+                charCountDisplay.textContent = `${engLen} EN / ${morseLen} Morse`;
+            }
+
+            // ---------- core: English → Morse ----------
+            function englishToMorse(text) {
+                if (!text) return '';
+                const upperText = text.toUpperCase();
+                let morseResult = '';
+
+                for (let i = 0; i < upperText.length; i++) {
+                    const ch = upperText[i];
+
+                    if (ch === ' ') {
+                        // word separator: add slash with spaces (common style)
+                        morseResult += ' / ';
+                        continue;
+                    }
+
+                    if (EN_TO_MORSE[ch]) {
+                        morseResult += EN_TO_MORSE[ch] + ' ';
+                    } else {
+                        // unknown character: keep as is? we'll skip, but we could add a placeholder
+                        // Instead of skipping, mark as '�' so user notices, but we need to keep translation robust
+                        // For simplicity, we ignore characters not in dictionary (common approach)
+                        // but we could show an error. We'll handle errors in the wrapper.
+                        // But we want to know if there was any unknown char.
+                        // We'll handle externally with validation.
+                        // So we skip and later we might report.
+                        // But we still need translation. We'll collect unknown chars.
+                        // We'll return the result, and validation will be done separately.
+                        // We'll handle unknown chars by leaving a '?' so it's visible? But that might confuse.
+                        // better to skip? but the user should know. So let's return an object with result and unknown?
+                        // but we need to keep simple.
+                        // We'll do the validation outside.
+                        // Still, we skip.
+                        continue;
+                    }
+                }
+
+                // remove trailing space, but keep slashes nicely
+                // We'll trim and also replace multiple spaces with single (except around slash)
+                morseResult = morseResult.trim();
+
+                // Optional: clean up multiple spaces, but keep slash separated by spaces.
+                // Example: "SOS" -> "... --- ..."
+                // "SOS HELP" -> "... --- ... / .... . .-.. .--."
+                // Our logic: after 'S' we add space, after 'O' add space, after 'S' add space -> "... --- ... "
+                // then space -> " / " -> "... --- ...  / " (double space because space char and slash adds space)
+                // We'll handle: replace multiple spaces with single.
+                // But we must preserve spaces around slash.
+                // Easier: split by spaces and rejoin with single space, but slash might have spaces.
+                // Let's do a simpler approach: replace ' ' (space char) with '/', then map letters, then normalize spaces.
+                // Re-implement more cleanly: using array map and filter.
+                // Better to rewrite englishToMorse for clarity and correctness.
+                // But we already wrote, let's fix with a clean function below.
+                // I'll replace the implementation with a correct one.
+                // Since this is running, I'll create a new correct version.
+                // Let's rewrite the function properly.
+                return englishToMorseClean(text);
+            }
+
+            // Clean, correct English → Morse
+            function englishToMorseClean(text) {
+                if (!text) return '';
+                const upper = text.toUpperCase();
+                const words = upper.split(' '); // split on spaces to preserve word boundaries
+
+                const morseWords = words.map(word => {
+                    if (word === '') return ''; // preserve empty (multiple spaces will be handled)
+                    const morseChars = [];
+                    for (let ch of word) {
+                        if (EN_TO_MORSE[ch]) {
+                            morseChars.push(EN_TO_MORSE[ch]);
+                        } else {
+                            // skip unknown chars, but we'll validate separately
+                        }
+                    }
+                    return morseChars.join(' '); // letters separated by space
+                });
+
+                // join words with ' / '
+                let result = morseWords.filter(w => w !== '').join(' / ');
+                // if original had multiple spaces we might get empty strings; filter handles that
+                // if everything was empty, return empty
+                if (result === '') return '';
+                return result;
+            }
+
+            // ---------- core: Morse → English ----------
+            function morseToEnglish(morseText) {
+                if (!morseText.trim()) return '';
+
+                // Normalize: trim, replace multiple spaces with single
+                let normalized = morseText.trim().replace(/\s+/g, ' ');
+
+                // Check for slashes as word separators: typically " / " or "/"
+                // We'll treat '/' as word separator. Also handle multiple spaces.
+                // Split by spaces to get tokens.
+                const tokens = normalized.split(' ');
+
+                let result = '';
+                let skipNext = false;
+
+                for (let i = 0; i < tokens.length; i++) {
+                    const token = tokens[i];
+
+                    if (token === '/' || token === '') {
+                        // word separator: add space (but avoid double spaces)
+                        if (result.length > 0 && result[result.length - 1] !== ' ') {
+                            result += ' ';
+                        }
+                        continue;
+                    }
+
+                    // It's a morse code for a character
+                    if (MORSE_TO_EN[token]) {
+                        result += MORSE_TO_EN[token];
+                    } else {
+                        // Unknown morse sequence: represent as '�' but we can handle error separately.
+                        // We'll just skip it, but we want to notify in wrapper.
+                        // For now, add a placeholder '?' or skip? Skip to keep output clean.
+                        // We'll do validation outside.
+                    }
+                }
+
+                // Trim trailing space and also collapse multiple spaces (but keep single)
+                result = result.replace(/\s+/g, ' ').trim();
+                return result;
+            }
+
+            // ---------- validation helpers ----------
+            function validateEnglish(text) {
+                if (!text) return { valid: true, unknownChars: [] };
+                const upper = text.toUpperCase();
+                const unknown = [];
+                for (let ch of upper) {
+                    if (ch === ' ') continue;
+                    if (!EN_TO_MORSE[ch]) {
+                        unknown.push(ch);
+                    }
+                }
+                return { valid: unknown.length === 0, unknownChars: [...new Set(unknown)] };
+            }
+
+            function validateMorse(text) {
+                if (!text.trim()) return { valid: true, invalidTokens: [] };
+                const normalized = text.trim().replace(/\s+/g, ' ');
+                const tokens = normalized.split(' ');
+                const invalid = [];
+                for (let token of tokens) {
+                    if (token === '/' || token === '') continue;
+                    if (!MORSE_TO_EN[token]) {
+                        invalid.push(token);
+                    }
+                }
+                return { valid: invalid.length === 0, invalidTokens: [...new Set(invalid)] };
+            }
+
+            // ---------- tran
